@@ -42,17 +42,20 @@
 <body class="bg-gray-900 text-gray-100 transition-colors duration-500">
 
     <!-- ปุ่มลอยสำหรับติดต่อ -->
-    <button id="floatingButton" class="fixed bottom-[64px] right-5 lg:bottom-[64px] lg:right-10 z-50 p-3 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="ส่งข้อความถึงแอดมิน" title="ส่งข้อความถึงแอดมิน">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+    <button id="floatingButton" class="fixed bottom-[64px] right-5 lg:bottom-[64px] lg:right-10 z-50 p-3 bg-gradient-to-br from-violet-500 via-indigo-600 to-cyan-500 text-white rounded-2xl shadow-lg shadow-indigo-900/40 ring-1 ring-white/25 hover:shadow-cyan-500/40 hover:scale-110 active:scale-95 transition-all duration-300 transform focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-gray-900" aria-label="ส่งข้อความถึงแอดมิน" title="ส่งข้อความถึงแอดมิน">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.4-.7L4 20l1.7-3.8A7.3 7.3 0 0 1 4.5 12 7.5 7.5 0 0 1 12 4.5c4.1 0 7.5 3.1 8 7Z"/>
+            <path d="m8 12 2.5 2L16 9"/>
+            <path d="M18.5 4.5v3M17 6h3" stroke="#a5f3fc"/>
         </svg>
     </button>
     
     <!-- ปุ่มลอยสำหรับรายงานข้อมูลเสาไฟฟ้า -->
-    <button id="reportButton" class="fixed bottom-[64px] right-[76px] lg:bottom-[64px] lg:right-[104px] z-50 p-3 bg-yellow-500 text-white rounded-full shadow-lg hover:bg-yellow-600 transition duration-300 transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2" aria-label="รายงานข้อมูลเสาไฟฟ้า" title="รายงานข้อมูลเสาไฟฟ้า">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M11 21h2a1 1 0 0 0 1-1v-5h3a1 1 0 0 0 .707-1.707l-6-6a1 1 0 0 0-1.414 0l-6 6A1 1 0 0 0 7 14h3v5a1 1 0 0 0 1 1zM12 2L6 8h3v5h6V8h3z" />
+    <button id="reportButton" class="fixed bottom-[64px] right-[76px] lg:bottom-[64px] lg:right-[104px] z-50 p-3 bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white rounded-2xl shadow-lg shadow-orange-900/40 ring-1 ring-white/25 hover:shadow-rose-500/40 hover:scale-110 active:scale-95 transition-all duration-300 transform focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-gray-900" aria-label="รายงานข้อมูลเสาไฟฟ้า" title="รายงานข้อมูลเสาไฟฟ้า">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 5.5 9h3l-1 12h9l-1-12h3L12 3Z"/>
+            <path d="M9 13h6M8 17h8"/>
+            <path d="M19.5 3.5v3M18 5h3" stroke="#fef3c7"/>
         </svg>
     </button>
 
@@ -297,6 +300,9 @@
                 <button id="dashboardBtn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-colors">
                     <span data-i18n="dashboard">Dashboard</span>
                 </button>
+                <button id="lineCatalogBtn" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-colors">
+                    <span data-i18n="allLines">แนวสายทั้งหมด</span>
+                </button>
                 <button id="combinedMapBtn" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-colors">
                     <span data-i18n="overallMap">แผนที่รวม</span>
                 </button>
@@ -430,6 +436,32 @@
                     <div class="relative h-72"><canvas id="voltageChart"></canvas></div>
                 </div>
             </div>
+        </section>
+
+        <!-- All Transmission Lines Section -->
+        <section id="lineCatalogSection" class="hidden mb-10 bg-gray-800 rounded-xl shadow-2xl p-5 transition-colors duration-500">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <div>
+                    <h3 class="text-2xl font-bold text-violet-300" data-i18n="allLinesTitle">ข้อมูลแนวสายทั้งหมด</h3>
+                    <p class="text-sm text-gray-400 mt-1">ค้นหาและเลือกดูแนวสายจากข้อมูลในระบบ</p>
+                </div>
+                <button type="button" id="closeLineCatalogBtn" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition-colors"><span data-i18n="backHome">กลับหน้าหลัก</span></button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                <input id="lineCatalogSearch" type="search" placeholder="ค้นหาชื่อแนวสาย หน่วยงาน หรือขนาดสาย..." class="md:col-span-2 px-3 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <select id="lineCatalogUnitFilter" class="px-3 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-violet-500"><option value="">ทุกหน่วยงาน</option></select>
+                <select id="lineCatalogVoltageFilter" class="px-3 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-violet-500"><option value="">ทุกระดับแรงดัน</option></select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <p id="lineCatalogSummary" class="text-sm text-gray-400"></p>
+                <select id="lineCatalogSort" class="px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600">
+                    <option value="name">เรียงตามชื่อแนวสาย</option>
+                    <option value="length">เรียงตามความยาวมากไปน้อย</option>
+                    <option value="towers">เรียงตามจำนวนเสามากไปน้อย</option>
+                    <option value="unit">เรียงตามหน่วยงาน</option>
+                </select>
+            </div>
+            <div id="lineCatalogList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- Filter Buttons -->
@@ -1257,6 +1289,15 @@
             const dashboardSection = document.getElementById('dashboardSection');
             const dashboardBtn = document.getElementById('dashboardBtn');
             const closeDashboardBtn = document.getElementById('closeDashboardBtn');
+            const lineCatalogBtn = document.getElementById('lineCatalogBtn');
+            const lineCatalogSection = document.getElementById('lineCatalogSection');
+            const closeLineCatalogBtn = document.getElementById('closeLineCatalogBtn');
+            const lineCatalogSearch = document.getElementById('lineCatalogSearch');
+            const lineCatalogUnitFilter = document.getElementById('lineCatalogUnitFilter');
+            const lineCatalogVoltageFilter = document.getElementById('lineCatalogVoltageFilter');
+            const lineCatalogSort = document.getElementById('lineCatalogSort');
+            const lineCatalogList = document.getElementById('lineCatalogList');
+            const lineCatalogSummary = document.getElementById('lineCatalogSummary');
             const combinedMapBtn = document.getElementById('combinedMapBtn');
             const closeCombinedMapBtn = document.getElementById('closeCombinedMapBtn');
             const mapSection = document.getElementById('mapSection');
@@ -1280,10 +1321,27 @@
                 document.getElementById('aboutSection')
             ].filter(Boolean);
 
+            const setLineCatalogView = showLines => {
+                mainViewSections.forEach(section => section.classList.toggle('hidden', showLines));
+                dashboardSection.classList.add('hidden');
+                mapSection?.classList.add('hidden');
+                calendarSection?.classList.add('hidden');
+                lineCatalogSection?.classList.toggle('hidden', !showLines);
+                if (showLines) {
+                    lineCatalogBtn.innerHTML = currentLanguage === 'en' ? 'Back to Home' : 'กลับหน้าหลัก';
+                    renderLineCatalog();
+                    window.recordUsageHistory?.('line', 'หน้าแนวสายทั้งหมด', 'เปิดหน้ารายการแนวสายทั้งหมด');
+                } else {
+                    lineCatalogBtn.innerHTML = '<span data-i18n="allLines">แนวสายทั้งหมด</span>';
+                    applyTranslations();
+                }
+            };
+
             const setDashboardView = showDashboard => {
                 mainViewSections.forEach(section => section.classList.toggle('hidden', showDashboard));
                 mapSection?.classList.add('hidden');
                 calendarSection?.classList.add('hidden');
+                lineCatalogSection?.classList.add('hidden');
                 dashboardSection.classList.toggle('hidden', !showDashboard);
                 dashboardBtn.textContent = showDashboard ? (currentLanguage === 'en' ? 'Back to Home' : 'กลับหน้าหลัก') : 'Dashboard';
                 if (showDashboard) {
@@ -1294,6 +1352,7 @@
                 mainViewSections.forEach(section => section.classList.toggle('hidden', showMap));
                 dashboardSection.classList.add('hidden');
                 calendarSection?.classList.add('hidden');
+                lineCatalogSection?.classList.add('hidden');
                 mapSection?.classList.toggle('hidden', !showMap);
                 if (showMap) {
                     window.recordUsageHistory?.('map', 'หน้าแผนที่รวม', 'เปิดหน้าแผนที่รวมแยกต่างหาก');
@@ -1306,6 +1365,7 @@
                 mainViewSections.forEach(section => section.classList.toggle('hidden', showCalendar));
                 dashboardSection.classList.add('hidden');
                 mapSection?.classList.add('hidden');
+                lineCatalogSection?.classList.add('hidden');
                 calendarSection?.classList.toggle('hidden', !showCalendar);
                 if (showCalendar) window.recordUsageHistory?.('calendar', 'ปฏิทินงาน', 'เปิดหน้าปฏิทินงาน Google Calendar');
             };
@@ -1366,6 +1426,7 @@
                 dashboardSection.classList.add('hidden');
                 mapSection?.classList.add('hidden');
                 calendarSection?.classList.add('hidden');
+                lineCatalogSection?.classList.add('hidden');
                 adminModal.classList.toggle('hidden', !showAdmin);
             };
             const themeToggle = document.getElementById('themeToggle');
@@ -1515,10 +1576,10 @@
             const languageToggleBtn = document.getElementById('languageToggleBtn');
             const translations = {
                 th: {
-                    visitors: 'ผู้เข้าใช้งาน', adminMenu: 'เมนูแอดมิน', adminLogin: 'ผู้ดูแล', drive: 'ไดรฟ์', dashboard: 'Dashboard', overallMap: 'แผนที่รวม', workCalendar: 'ปฏิทินงาน', favorites: 'รายการโปรด', recent: 'รายการล่าสุด', refresh: 'รีเฟรช', checkingConnection: 'กำลังตรวจสอบการเชื่อมต่อ...', lastUpdatedChecking: 'ข้อมูลล่าสุด: กำลังตรวจสอบ...', searchPlaceholder: 'ค้นหาข้อมูล...', newsSearchPlaceholder: 'ค้นหาข่าว...', enableNewsNotifications: 'เปิดแจ้งเตือนข่าว', voiceExamples: 'ตัวอย่างคำสั่งที่ใช้ได้', voiceSearchYala: 'ค้นหาหน่วยงานยะลา', voiceOverallMap: 'เปิดแผนที่รวม', voiceDashboard: 'เปิด Dashboard', voiceNearby: 'แสดงหน่วยงานใกล้ฉัน', dashboardSummary: 'Dashboard สรุปสถิติ', allStatistics: 'สถิติข้อมูลทั้งหมด', backHome: 'กลับหน้าหลัก', lineLengthByUnit: 'ความยาวสายแยกตามหน่วยงาน', towersByUnit: 'จำนวนเสาแยกตามหน่วยงาน', personnelByUnit: 'จำนวนบุคลากรแยกตามหน่วยงาน', voltageDistribution: 'สัดส่วนแนวสายตามระดับแรงดัน', newsBoard: 'กระดานข่าว'
+                    visitors: 'ผู้เข้าใช้งาน', adminMenu: 'เมนูแอดมิน', adminLogin: 'ผู้ดูแล', drive: 'ไดรฟ์', dashboard: 'Dashboard', allLines: 'แนวสายทั้งหมด', allLinesTitle: 'ข้อมูลแนวสายทั้งหมด', overallMap: 'แผนที่รวม', workCalendar: 'ปฏิทินงาน', favorites: 'รายการโปรด', recent: 'รายการล่าสุด', refresh: 'รีเฟรช', checkingConnection: 'กำลังตรวจสอบการเชื่อมต่อ...', lastUpdatedChecking: 'ข้อมูลล่าสุด: กำลังตรวจสอบ...', searchPlaceholder: 'ค้นหาข้อมูล...', newsSearchPlaceholder: 'ค้นหาข่าว...', enableNewsNotifications: 'เปิดแจ้งเตือนข่าว', voiceExamples: 'ตัวอย่างคำสั่งที่ใช้ได้', voiceSearchYala: 'ค้นหาหน่วยงานยะลา', voiceOverallMap: 'เปิดแผนที่รวม', voiceDashboard: 'เปิด Dashboard', voiceNearby: 'แสดงหน่วยงานใกล้ฉัน', dashboardSummary: 'Dashboard สรุปสถิติ', allStatistics: 'สถิติข้อมูลทั้งหมด', backHome: 'กลับหน้าหลัก', lineLengthByUnit: 'ความยาวสายแยกตามหน่วยงาน', towersByUnit: 'จำนวนเสาแยกตามหน่วยงาน', personnelByUnit: 'จำนวนบุคลากรแยกตามหน่วยงาน', voltageDistribution: 'สัดส่วนแนวสายตามระดับแรงดัน', newsBoard: 'กระดานข่าว'
                 },
                 en: {
-                    visitors: 'Visitors', adminMenu: 'Admin Menu', adminLogin: 'Admin Login', drive: 'Drive', dashboard: 'Dashboard', overallMap: 'Overall Map', workCalendar: 'Work Calendar', favorites: 'Favorites', recent: 'Recent', refresh: 'Refresh', checkingConnection: 'Checking connection...', lastUpdatedChecking: 'Last updated: checking...', searchPlaceholder: 'Search...', newsSearchPlaceholder: 'Search news...', enableNewsNotifications: 'Enable news notifications', voiceExamples: 'Voice command examples', voiceSearchYala: 'Search Yala unit', voiceOverallMap: 'Open overall map', voiceDashboard: 'Open Dashboard', voiceNearby: 'Show nearby units', dashboardSummary: 'Statistics Dashboard', allStatistics: 'All statistics', backHome: 'Back to Home', lineLengthByUnit: 'Line length by unit', towersByUnit: 'Towers by unit', personnelByUnit: 'Personnel by unit', voltageDistribution: 'Line distribution by voltage', newsBoard: 'News Board'
+                    visitors: 'Visitors', adminMenu: 'Admin Menu', adminLogin: 'Admin Login', drive: 'Drive', dashboard: 'Dashboard', allLines: 'All Lines', allLinesTitle: 'All Transmission Lines', overallMap: 'Overall Map', workCalendar: 'Work Calendar', favorites: 'Favorites', recent: 'Recent', refresh: 'Refresh', checkingConnection: 'Checking connection...', lastUpdatedChecking: 'Last updated: checking...', searchPlaceholder: 'Search...', newsSearchPlaceholder: 'Search news...', enableNewsNotifications: 'Enable news notifications', voiceExamples: 'Voice command examples', voiceSearchYala: 'Search Yala unit', voiceOverallMap: 'Open overall map', voiceDashboard: 'Open Dashboard', voiceNearby: 'Show nearby units', dashboardSummary: 'Statistics Dashboard', allStatistics: 'All statistics', backHome: 'Back to Home', lineLengthByUnit: 'Line length by unit', towersByUnit: 'Towers by unit', personnelByUnit: 'Personnel by unit', voltageDistribution: 'Line distribution by voltage', newsBoard: 'News Board'
                 }
             };
             const applyTranslations = () => {
@@ -2038,7 +2099,46 @@
                     mainContent.appendChild(itemDiv);
                 });
             };
-            
+
+            const lineCatalogItems = () => data.flatMap(unit => (unit.responsibleLines || []).map((line, index) => ({
+                ...line,
+                unit: unit.unit,
+                unitIndex: data.indexOf(unit),
+                lineIndex: index,
+                mapUrl: unit.mapUrl,
+                personnel: unit.personnel,
+                additionalDetails: unit.additionalDetails
+            })));
+            const escapeLineCatalogHtml = value => String(value ?? '-').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+            const lineCatalogNumber = value => {
+                const number = Number.parseFloat(String(value ?? '').replace(/,/g, ''));
+                return Number.isFinite(number) ? number : -1;
+            };
+            const renderLineCatalog = () => {
+                if (!lineCatalogList) return;
+                const allItems = lineCatalogItems();
+                const search = normalizeSearchText(lineCatalogSearch?.value || '');
+                const unitValue = lineCatalogUnitFilter?.value || '';
+                const voltageValue = lineCatalogVoltageFilter?.value || '';
+                const filtered = allItems.filter(item => {
+                    const haystack = normalizeSearchText(`${item.lineName} ${item.unit} ${item.cableSize} ${item.responsibleArea} ${item.responsibleUnit}`);
+                    const voltage = String(item.lineName || '').match(/\b(115|132|230|300|500)\s*(?:kV|HVDC)?/i)?.[1] || '';
+                    return (!search || haystack.includes(search)) && (!unitValue || item.unit === unitValue) && (!voltageValue || voltage === voltageValue);
+                });
+                const sort = lineCatalogSort?.value || 'name';
+                filtered.sort((first, second) => sort === 'length' ? lineCatalogNumber(second.length) - lineCatalogNumber(first.length) : sort === 'towers' ? lineCatalogNumber(second.towers) - lineCatalogNumber(first.towers) : sort === 'unit' ? String(first.unit).localeCompare(String(second.unit), 'th') : String(first.lineName).localeCompare(String(second.lineName), 'en'));
+                if (lineCatalogSummary) lineCatalogSummary.textContent = `พบ ${filtered.length} แนวสาย จากทั้งหมด ${allItems.length} แนวสาย`;
+                lineCatalogList.innerHTML = filtered.length ? filtered.map((item, index) => `
+                    <article class="rounded-xl border border-gray-700 bg-gray-750 p-4 shadow-lg" style="background-color: rgba(55,65,81,.72)">
+                        <div class="flex items-start justify-between gap-3">
+                            <div><h4 class="font-bold text-violet-200">${escapeLineCatalogHtml(item.lineName)}</h4><p class="text-sm text-gray-300 mt-1">${escapeLineCatalogHtml(item.unit)}</p></div>
+                            <span class="shrink-0 rounded-full bg-violet-600/80 px-2 py-1 text-xs text-white">${escapeLineCatalogHtml((String(item.lineName).match(/\b(115|132|230|300|500)\s*(?:kV|HVDC)?/i)?.[0]) || 'ไม่ระบุ')}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-3 text-sm"><div><span class="text-gray-400">ขนาดสาย</span><p class="text-gray-100">${escapeLineCatalogHtml(item.cableSize)}</p></div><div><span class="text-gray-400">ความยาว</span><p class="text-gray-100">${escapeLineCatalogHtml(item.length)} Km</p></div><div><span class="text-gray-400">จำนวนเสา</span><p class="text-gray-100">${escapeLineCatalogHtml(item.towers)}</p></div><div><span class="text-gray-400">ผู้รับผิดชอบ</span><p class="text-gray-100">${escapeLineCatalogHtml(item.responsibleUnit)}</p></div></div>
+                        <div class="flex flex-wrap gap-2 mt-4"><button type="button" data-line-catalog-detail="${allItems.indexOf(item)}" class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">ดูรายละเอียด</button><a href="${escapeLineCatalogHtml(item.mapUrl)}" target="_blank" rel="noopener noreferrer" data-line-catalog-map="${escapeLineCatalogHtml(item.lineName)}" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">เปิดแผนที่</a></div>
+                    </article>`).join('') : '<p class="lg:col-span-2 text-center text-gray-400 py-8">ไม่พบแนวสายที่ตรงกับการค้นหา</p>';
+            };
+
             const newsReadStorageKey = 'egatMapReadNews';
             const newsNotificationStorageKey = 'egatMapNewsNotificationEnabled';
             let currentNews = [];
@@ -3152,6 +3252,36 @@
                 getLocationBtn.textContent = 'แสดงตำแหน่งปัจจุบัน';
                 locationStatus.textContent = 'ล้างตำแหน่งปัจจุบันแล้ว';
                 applyAdvancedFilters();
+            });
+            const initializeLineCatalogFilters = () => {
+                if (!lineCatalogUnitFilter || !lineCatalogVoltageFilter) return;
+                [...new Set(data.map(item => item.unit))].sort((a, b) => a.localeCompare(b, 'th')).forEach(unit => {
+                    const option = document.createElement('option'); option.value = unit; option.textContent = unit; lineCatalogUnitFilter.appendChild(option);
+                });
+                ['115', '132', '230', '300', '500'].forEach(voltage => {
+                    const option = document.createElement('option'); option.value = voltage; option.textContent = voltage === '300' ? '300 HVDC' : `${voltage} kV`; lineCatalogVoltageFilter.appendChild(option);
+                });
+            };
+            initializeLineCatalogFilters();
+            lineCatalogSearch?.addEventListener('input', renderLineCatalog);
+            lineCatalogUnitFilter?.addEventListener('change', renderLineCatalog);
+            lineCatalogVoltageFilter?.addEventListener('change', renderLineCatalog);
+            lineCatalogSort?.addEventListener('change', renderLineCatalog);
+            lineCatalogBtn?.addEventListener('click', () => setLineCatalogView(lineCatalogSection.classList.contains('hidden')));
+            closeLineCatalogBtn?.addEventListener('click', () => setLineCatalogView(false));
+            lineCatalogList?.addEventListener('click', event => {
+                const detailButton = event.target.closest('[data-line-catalog-detail]');
+                const mapButton = event.target.closest('[data-line-catalog-map]');
+                if (detailButton) {
+                    const item = lineCatalogItems()[Number(detailButton.dataset.lineCatalogDetail)];
+                    if (!item) return;
+                    window.recordRecentItem('line', item.lineName, `เปิดรายละเอียดจากหน้าแนวสายทั้งหมด (${item.unit})`);
+                    window.recordUsageHistory('line', item.lineName, `เปิดรายละเอียดจากหน้าแนวสายทั้งหมด | หน่วยงาน: ${item.unit}`);
+                    window.showDetails(item.unit, [item], item.additionalDetails, item.personnel);
+                } else if (mapButton) {
+                    window.recordRecentItem('line', mapButton.dataset.lineCatalogMap, 'เปิดแผนที่จากหน้าแนวสายทั้งหมด');
+                    window.recordUsageHistory('line', mapButton.dataset.lineCatalogMap, 'เปิดแผนที่จากหน้าแนวสายทั้งหมด');
+                }
             });
             dashboardBtn.addEventListener('click', () => {
                 setDashboardView(dashboardSection.classList.contains('hidden'));
