@@ -474,6 +474,24 @@
             <div id="lineCatalogList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
+        <!-- Pole data modal loaded from Google Apps Script -->
+        <section id="poleDataModal" class="hidden fixed inset-0 z-[110] bg-black/70 p-3 sm:p-6" aria-modal="true" role="dialog" aria-labelledby="poleDataTitle">
+            <div class="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-cyan-400/30 bg-gray-900 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-700 px-4 py-4 sm:px-6">
+                    <div>
+                        <h3 id="poleDataTitle" class="text-xl font-bold text-cyan-300">ข้อมูลเสา</h3>
+                        <p id="poleDataSummary" class="mt-1 text-sm text-gray-400">กำลังเตรียมข้อมูล...</p>
+                    </div>
+                    <button type="button" id="closePoleDataModal" class="rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600">ปิด</button>
+                </div>
+                <div class="border-b border-gray-700 px-4 py-3 sm:px-6">
+                    <input id="poleDataSearch" type="search" placeholder="ค้นหาหมายเลขเสา พื้นที่ สถานะ หรือรายละเอียด..." class="w-full rounded-lg border border-gray-600 bg-gray-800 px-3 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <p class="mt-2 text-xs text-amber-300">หมายเหตุ: ข้อมูลบางรายการมาจาก KMZ เดิม อาจไม่ครบถ้วนหรือไม่เป็นปัจจุบัน กรุณาตรวจสอบก่อนใช้งานภาคสนาม</p>
+                </div>
+                <div id="poleDataList" class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-6"></div>
+            </div>
+        </section>
+
         <!-- Filter Buttons -->
         <div id="filterButtons" class="mb-6 flex flex-wrap justify-center gap-2">
             <!-- Filter buttons will be populated by JavaScript -->
@@ -1308,6 +1326,12 @@
             const lineCatalogSort = document.getElementById('lineCatalogSort');
             const lineCatalogList = document.getElementById('lineCatalogList');
             const lineCatalogSummary = document.getElementById('lineCatalogSummary');
+            const poleDataModal = document.getElementById('poleDataModal');
+            const closePoleDataModal = document.getElementById('closePoleDataModal');
+            const poleDataTitle = document.getElementById('poleDataTitle');
+            const poleDataSummary = document.getElementById('poleDataSummary');
+            const poleDataSearch = document.getElementById('poleDataSearch');
+            const poleDataList = document.getElementById('poleDataList');
             const combinedMapBtn = document.getElementById('combinedMapBtn');
             const closeCombinedMapBtn = document.getElementById('closeCombinedMapBtn');
             const mapSection = document.getElementById('mapSection');
@@ -1340,6 +1364,7 @@
                 if (showLines) {
                     lineCatalogBtn.innerHTML = currentLanguage === 'en' ? 'Back to Home' : 'กลับหน้าหลัก';
                     renderLineCatalog();
+                    loadRemoteLineCatalog();
                     window.recordUsageHistory?.('line', 'หน้าแนวสายทั้งหมด', 'เปิดหน้ารายการแนวสายทั้งหมด');
                 } else {
                     lineCatalogBtn.innerHTML = '<span data-i18n="allLines">แนวสายทั้งหมด</span>';
@@ -2110,7 +2135,10 @@
                 });
             };
 
-            const lineCatalogItems = () => data.flatMap(unit => (unit.responsibleLines || []).map((line, index) => ({
+            let remoteLineCatalogItems = [];
+            let remoteLineCatalogLoaded = false;
+            const lineCatalogKey = value => normalizeSearchText(String(value || '').replace(/kV|KV|HVDC/gi, '')).replace(/[^a-z0-9ก-๙]/g, '');
+            const localLineCatalogItems = () => data.flatMap(unit => (unit.responsibleLines || []).map((line, index) => ({
                 ...line,
                 unit: unit.unit,
                 unitIndex: data.indexOf(unit),
@@ -2119,6 +2147,19 @@
                 personnel: unit.personnel,
                 additionalDetails: unit.additionalDetails
             })));
+            const lineCatalogItems = () => {
+                const localItems = localLineCatalogItems();
+                const apiByKey = new Map(remoteLineCatalogItems.map(item => [lineCatalogKey(item.lineName), item]));
+                const localKeys = new Set();
+                const merged = localItems.map(item => {
+                    const key = lineCatalogKey(item.lineName);
+                    localKeys.add(key);
+                    const apiItem = apiByKey.get(key);
+                    return apiItem ? { ...item, apiLineId: apiItem.lineId, apiPoleCount: apiItem.totalPoles, apiCoordinateCount: apiItem.withCoordinates, apiSource: apiItem.sourceFile } : item;
+                });
+                remoteLineCatalogItems.filter(item => !localKeys.has(lineCatalogKey(item.lineName))).forEach(item => merged.push(item));
+                return merged;
+            };
             const escapeLineCatalogHtml = value => String(value ?? '-').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
             const lineCatalogNumber = value => {
                 const number = Number.parseFloat(String(value ?? '').replace(/,/g, ''));
@@ -2126,6 +2167,97 @@
             };
             const lineVoltageValue = lineName => String(lineName || '').match(/\b(115|132|230|300|500)\s*(?:kV|HVDC)?/i)?.[1] || '';
             const lineVoltageClass = lineName => `line-voltage-${lineVoltageValue(lineName) || 'unknown'}`;
+            const POLE_DATA_API_URL = 'https://script.google.com/macros/s/AKfycbyIg2Ic2ZkdaOvp_rttDstnE-HbkvTXfhP73Opiv9yi8TGHBdj68Sz1Oeok-fSmr3zH/exec';
+            let poleApiLinesPromise = null;
+            let currentPoleRows = [];
+            const poleLineKey = value => lineCatalogKey(value);
+            const getPoleApiLines = async () => {
+                if (!poleApiLinesPromise) poleApiLinesPromise = fetch(`${POLE_DATA_API_URL}?action=lines`, { cache: 'no-store' }).then(response => {
+                    if (!response.ok) throw new Error(`API ตอบกลับ ${response.status}`);
+                    return response.json();
+                }).then(payload => {
+                    if (!payload.ok) throw new Error(payload.error || 'ไม่สามารถโหลดรายชื่อแนวสาย');
+                    return payload.lines || [];
+                });
+                return poleApiLinesPromise;
+            };
+            const findPoleApiLine = (lineName, apiLines) => {
+                const key = poleLineKey(lineName);
+                return apiLines.find(item => poleLineKey(item.lineName) === key)
+                    || apiLines.find(item => key && (poleLineKey(item.lineName).includes(key) || key.includes(poleLineKey(item.lineName))));
+            };
+            const loadRemoteLineCatalog = async () => {
+                if (remoteLineCatalogLoaded) return;
+                if (lineCatalogSummary) lineCatalogSummary.textContent = 'กำลังโหลดรายการแนวสายจาก Google Sheet...';
+                try {
+                    const apiLines = await getPoleApiLines();
+                    remoteLineCatalogItems = apiLines.map(item => ({
+                        lineName: item.lineName || item.lineId,
+                        unit: 'จาก Google Sheet',
+                        cableSize: '-',
+                        length: '-',
+                        towers: item.totalPoles ?? '-',
+                        responsibleUnit: `${item.withCoordinates ?? 0} ต้นมีพิกัด`,
+                        mapUrl: '',
+                        apiLineId: item.lineId,
+                        apiPoleCount: item.totalPoles,
+                        apiCoordinateCount: item.withCoordinates,
+                        apiSource: item.sourceFile,
+                        fromApi: true
+                    }));
+                    remoteLineCatalogLoaded = true;
+                    renderLineCatalog();
+                } catch (error) {
+                    console.error('โหลดรายการแนวสายจาก Google Sheet ไม่สำเร็จ:', error);
+                    if (lineCatalogSummary) lineCatalogSummary.textContent = 'แสดงรายการแนวสายจากข้อมูลในไฟล์ (เชื่อม Google Sheet ไม่สำเร็จ)';
+                }
+            };
+            const poleHasCoordinates = row => {
+                const latitude = Number(row?.latitude), longitude = Number(row?.longitude);
+                return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+            };
+            const poleNavigationUrl = row => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${Number(row.latitude)},${Number(row.longitude)}`)}`;
+            const renderPoleRows = () => {
+                if (!poleDataList) return;
+                const search = normalizeSearchText(poleDataSearch?.value || '');
+                const rows = currentPoleRows.filter(row => !search || normalizeSearchText([
+                    row.poleNumber, row.poleOrder, row.area, row.district, row.province,
+                    row.towerType, row.constructionStatus, row.dataStatus, row.remark, row.description
+                ].join(' ')).includes(search));
+                if (poleDataSummary) poleDataSummary.textContent = `พบ ${rows.length} จาก ${currentPoleRows.length} ต้น | เรียงตามลำดับต้นเสา`;
+                poleDataList.innerHTML = rows.length ? rows.map((row, index) => {
+                    const hasCoordinates = poleHasCoordinates(row);
+                    const status = row.dataStatus || (hasCoordinates ? 'มีพิกัด' : 'ข้อมูลบางส่วน');
+                    const details = [row.towerType && `ประเภทเสา: ${row.towerType}`, row.sta && `STA: ${row.sta}`, row.angle && `มุม: ${row.angle}`, row.span && `ช่วงเสา: ${row.span} m`, row.constructionStatus && `สถานะ: ${row.constructionStatus}`, row.remark && `หมายเหตุ: ${row.remark}`].filter(Boolean).join(' | ');
+                    return `<article class="rounded-xl border border-gray-700 bg-gray-800 p-4 shadow-lg"><div class="flex flex-wrap items-start justify-between gap-3"><div><h4 class="font-bold text-cyan-200">ต้นที่ ${escapeLineCatalogHtml(row.poleOrder || index + 1)} <span class="text-white">${escapeLineCatalogHtml(row.poleNumber || 'ไม่ระบุหมายเลข')}</span></h4><p class="mt-1 text-xs text-gray-400">${escapeLineCatalogHtml(row.lineName || '')} | ${escapeLineCatalogHtml(row.dataStatus || 'ข้อมูลบางส่วน')}</p></div><span class="rounded-full px-2 py-1 text-xs ${hasCoordinates ? 'bg-emerald-600/80' : 'bg-amber-600/80'} text-white">${escapeLineCatalogHtml(status)}</span></div>${details ? `<p class="mt-3 text-sm text-gray-300">${escapeLineCatalogHtml(details)}</p>` : ''}<p class="mt-2 text-xs text-gray-400">พิกัด: ${hasCoordinates ? `${escapeLineCatalogHtml(row.latitude)}, ${escapeLineCatalogHtml(row.longitude)}` : 'ไม่มีข้อมูลพิกัด'}</p><div class="mt-3 flex flex-wrap gap-2">${hasCoordinates ? `<a href="${poleNavigationUrl(row)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700" data-pole-nav="${escapeLineCatalogHtml(row.poleId || row.poleNumber || '')}">นำทางไปเสานี้</a>` : '<button type="button" disabled class="cursor-not-allowed rounded-lg bg-gray-600 px-3 py-2 text-sm text-gray-300">ไม่มีพิกัดสำหรับนำทาง</button>'}</div></article>`;
+                }).join('') : '<p class="py-10 text-center text-gray-400">ไม่พบข้อมูลเสาที่ตรงกับการค้นหา</p>';
+            };
+            const openPoleData = async item => {
+                if (!poleDataModal || !poleDataList) return;
+                poleDataModal.classList.remove('hidden');
+                poleDataTitle.textContent = `ข้อมูลเสา: ${item.lineName}`;
+                poleDataSummary.textContent = 'กำลังโหลดข้อมูลจาก Google Sheet...';
+                poleDataList.innerHTML = '<p class="py-10 text-center text-cyan-300">กำลังโหลดข้อมูลเสา...</p>';
+                poleDataSearch.value = '';
+                try {
+                    const apiLines = await getPoleApiLines();
+                    const apiLine = findPoleApiLine(item.lineName, apiLines);
+                    if (!apiLine) throw new Error(`ไม่พบแนวสาย “${item.lineName}” ใน Google Sheet`);
+                    const response = await fetch(`${POLE_DATA_API_URL}?action=poles&lineId=${encodeURIComponent(apiLine.lineId)}`, { cache: 'no-store' });
+                    if (!response.ok) throw new Error(`API ตอบกลับ ${response.status}`);
+                    const payload = await response.json();
+                    if (!payload.ok) throw new Error(payload.error || 'ไม่สามารถโหลดข้อมูลเสา');
+                    currentPoleRows = payload.poles || [];
+                    renderPoleRows();
+                    window.recordRecentItem('line', item.lineName, `เปิดข้อมูลเสาจาก Google Sheet (${currentPoleRows.length} ต้น)`);
+                    window.recordUsageHistory('line', item.lineName, `เปิดข้อมูลเสาจาก Google Sheet | ${currentPoleRows.length} ต้น`);
+                } catch (error) {
+                    currentPoleRows = [];
+                    poleDataSummary.textContent = 'ไม่สามารถโหลดข้อมูลเสาได้';
+                    poleDataList.innerHTML = `<p class="py-10 text-center text-red-300">${escapeLineCatalogHtml(error.message || 'เกิดข้อผิดพลาดในการโหลดข้อมูล')}</p>`;
+                    console.error('โหลดข้อมูลเสาไม่สำเร็จ:', error);
+                }
+            };
             const renderLineCatalog = () => {
                 if (!lineCatalogList) return;
                 const allItems = lineCatalogItems();
@@ -2147,7 +2279,7 @@
                             <span class="shrink-0 rounded-full bg-black/25 px-2 py-1 text-xs text-white ring-1 ring-white/25">${escapeLineCatalogHtml((String(item.lineName).match(/\b(115|132|230|300|500)\s*(?:kV|HVDC)?/i)?.[0]) || 'ไม่ระบุ')}</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 mt-3 text-sm"><div><span class="text-gray-400">ขนาดสาย</span><p class="text-gray-100">${escapeLineCatalogHtml(item.cableSize)}</p></div><div><span class="text-gray-400">ความยาว</span><p class="text-gray-100">${escapeLineCatalogHtml(item.length)} Km</p></div><div><span class="text-gray-400">จำนวนเสา</span><p class="text-gray-100">${escapeLineCatalogHtml(item.towers)}</p></div><div><span class="text-gray-400">ผู้รับผิดชอบ</span><p class="text-gray-100">${escapeLineCatalogHtml(item.responsibleUnit)}</p></div></div>
-                        <div class="flex flex-wrap gap-2 mt-4"><button type="button" data-line-catalog-detail="${allItems.indexOf(item)}" class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">ดูรายละเอียด</button><a href="${escapeLineCatalogHtml(item.mapUrl)}" target="_blank" rel="noopener noreferrer" data-line-catalog-map="${escapeLineCatalogHtml(item.lineName)}" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">เปิดแผนที่</a></div>
+                        <div class="flex flex-wrap gap-2 mt-4"><button type="button" data-line-catalog-detail="${allItems.indexOf(item)}" class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">ดูรายละเอียด</button><button type="button" data-line-catalog-poles="${allItems.indexOf(item)}" class="px-3 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">ดูข้อมูลเสา</button>${item.mapUrl ? `<a href="${escapeLineCatalogHtml(item.mapUrl)}" target="_blank" rel="noopener noreferrer" data-line-catalog-map="${escapeLineCatalogHtml(item.lineName)}" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">เปิดแผนที่</a>` : ''}</div>
                     </article>`).join('') : '<p class="lg:col-span-2 text-center text-gray-400 py-8">ไม่พบแนวสายที่ตรงกับการค้นหา</p>';
             };
 
@@ -3283,10 +3415,17 @@
             lineCatalogSort?.addEventListener('change', renderLineCatalog);
             lineCatalogBtn?.addEventListener('click', () => setLineCatalogView(lineCatalogSection.classList.contains('hidden')));
             closeLineCatalogBtn?.addEventListener('click', () => setLineCatalogView(false));
+            closePoleDataModal?.addEventListener('click', () => poleDataModal?.classList.add('hidden'));
+            poleDataModal?.addEventListener('click', event => { if (event.target === poleDataModal) poleDataModal.classList.add('hidden'); });
+            poleDataSearch?.addEventListener('input', renderPoleRows);
             lineCatalogList?.addEventListener('click', event => {
                 const detailButton = event.target.closest('[data-line-catalog-detail]');
+                const polesButton = event.target.closest('[data-line-catalog-poles]');
                 const mapButton = event.target.closest('[data-line-catalog-map]');
-                if (detailButton) {
+                if (polesButton) {
+                    const item = lineCatalogItems()[Number(polesButton.dataset.lineCatalogPoles)];
+                    if (item) openPoleData(item);
+                } else if (detailButton) {
                     const item = lineCatalogItems()[Number(detailButton.dataset.lineCatalogDetail)];
                     if (!item) return;
                     window.recordRecentItem('line', item.lineName, `เปิดรายละเอียดจากหน้าแนวสายทั้งหมด (${item.unit})`);
