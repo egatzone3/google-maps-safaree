@@ -1363,7 +1363,8 @@
                 lineCatalogSection?.classList.toggle('hidden', !showLines);
                 if (showLines) {
                     lineCatalogBtn.innerHTML = currentLanguage === 'en' ? 'Back to Home' : 'กลับหน้าหลัก';
-                    renderLineCatalog();
+                    if (lineCatalogSummary) lineCatalogSummary.textContent = 'กำลังโหลดข้อมูลแนวสายจาก Google Sheet...';
+                    if (lineCatalogList) lineCatalogList.innerHTML = '<p class="lg:col-span-2 py-10 text-center text-cyan-300">กำลังโหลดข้อมูลจาก Google Sheet...</p>';
                     loadRemoteLineCatalog();
                     window.recordUsageHistory?.('line', 'หน้าแนวสายทั้งหมด', 'เปิดหน้ารายการแนวสายทั้งหมด');
                 } else {
@@ -2148,17 +2149,8 @@
                 additionalDetails: unit.additionalDetails
             })));
             const lineCatalogItems = () => {
-                const localItems = localLineCatalogItems();
-                const apiByKey = new Map(remoteLineCatalogItems.map(item => [lineCatalogKey(item.lineName), item]));
-                const localKeys = new Set();
-                const merged = localItems.map(item => {
-                    const key = lineCatalogKey(item.lineName);
-                    localKeys.add(key);
-                    const apiItem = apiByKey.get(key);
-                    return apiItem ? { ...item, apiLineId: apiItem.lineId, apiPoleCount: apiItem.totalPoles, apiCoordinateCount: apiItem.withCoordinates, apiSource: apiItem.sourceFile } : item;
-                });
-                remoteLineCatalogItems.filter(item => !localKeys.has(lineCatalogKey(item.lineName))).forEach(item => merged.push(item));
-                return merged;
+                // Google Sheet ผ่าน Apps Script เป็นแหล่งข้อมูลเดียวของหน้านี้
+                return remoteLineCatalogItems;
             };
             const escapeLineCatalogHtml = value => String(value ?? '-').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
             const lineCatalogNumber = value => {
@@ -2208,8 +2200,10 @@
                     remoteLineCatalogLoaded = true;
                     renderLineCatalog();
                 } catch (error) {
+                    remoteLineCatalogItems = [];
                     console.error('โหลดรายการแนวสายจาก Google Sheet ไม่สำเร็จ:', error);
-                    if (lineCatalogSummary) lineCatalogSummary.textContent = 'แสดงรายการแนวสายจากข้อมูลในไฟล์ (เชื่อม Google Sheet ไม่สำเร็จ)';
+                    if (lineCatalogSummary) lineCatalogSummary.textContent = 'ไม่สามารถโหลดข้อมูลแนวสายจาก Google Sheet ได้';
+                    if (lineCatalogList) lineCatalogList.innerHTML = `<p class="lg:col-span-2 py-10 text-center text-red-300">เชื่อมต่อ Google Sheet ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือ Apps Script API<br><span class="text-sm text-gray-400">${escapeLineCatalogHtml(error.message || '')}</span></p>`;
                 }
             };
             const poleHasCoordinates = row => {
@@ -3401,9 +3395,7 @@
             });
             const initializeLineCatalogFilters = () => {
                 if (!lineCatalogUnitFilter || !lineCatalogVoltageFilter) return;
-                [...new Set(data.map(item => item.unit))].sort((a, b) => a.localeCompare(b, 'th')).forEach(unit => {
-                    const option = document.createElement('option'); option.value = unit; option.textContent = unit; lineCatalogUnitFilter.appendChild(option);
-                });
+                lineCatalogUnitFilter.innerHTML = '<option value="">ทุกแหล่งข้อมูล</option><option value="จาก Google Sheet">Google Sheet</option>';
                 ['115', '132', '230', '300', '500'].forEach(voltage => {
                     const option = document.createElement('option'); option.value = voltage; option.textContent = voltage === '300' ? '300 HVDC' : `${voltage} kV`; lineCatalogVoltageFilter.appendChild(option);
                 });
