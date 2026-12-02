@@ -1,4 +1,4 @@
-const CACHE_NAME = 'egat-map-cache-v19';
+const CACHE_NAME = 'egat-map-cache-v20';
 
 const urlsToCache = [
   './',
